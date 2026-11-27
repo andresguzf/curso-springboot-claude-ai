@@ -20,7 +20,7 @@ Paquete base: `com.andres.course.claude.springboot.springai.app`
 | Capa | Contenido |
 |------|-----------|
 | `controllers` | `ChatController`: `POST /api/chat` |
-| `services` | `ChatService` (interface) + `ChatServiceImpl`, que usa el `ChatModel` autoconfigurado |
+| `services` | `ChatService` (interface) + `ChatServiceImpl`, que usa un `ChatClient` construido con el `ChatClient.Builder` autoconfigurado |
 | `dto` | `ChatDto` (record): `message` (obligatorio, máx. 2000) y `reply` (solo lectura, lo llena el modelo) |
 | `exceptions` | `GlobalExceptionHandler`: `ProblemDetail`; 400 con errores por campo y 503 si Ollama no responde |
 | `models`, `repositories` | Vacíos (solo `package-info.java`), reservados para cuando se agregue JPA |
@@ -65,10 +65,11 @@ Swagger UI: `http://localhost:8080/swagger-ui.html` · Health: `/actuator/health
 ## Configuración
 
 - `OLLAMA_BASE_URL` (por defecto `http://localhost:11434`) y `OLLAMA_CHAT_MODEL` (por defecto `qwen3:4b`). Plantilla en `.env.example`.
+- Thinking: `qwen3:4b` es solo-thinking; no pongas `spring.ai.ollama.chat.think=false` (Ollama mete el razonamiento en la respuesta). Sin la propiedad, Spring AI lo separa y `content` trae solo la respuesta. Para desactivarlo hay que usar un modelo instruct.
 - Reintentos de Spring AI limitados a 3 con backoff corto, para responder 503 rápido si Ollama no corre.
 
 ## Reglas
 
 - Nunca subas secretos: `.env`, `.mcp.json` y `.claude/settings.local.json` están en `.gitignore`. Usa variables de entorno con valor por defecto en `application.properties`.
 - El MCP de GitHub está configurado en scope local (fuera del repo).
-- Cada cambio de comportamiento lleva su test (`ChatControllerTest` con `@WebMvcTest`, `ChatServiceImplTest` con el `ChatModel` mockeado).
+- Cada cambio de comportamiento lleva su test (`ChatControllerTest` con `@WebMvcTest`, `ChatServiceImplTest` con un `ChatClient` real sobre el `ChatModel` mockeado).

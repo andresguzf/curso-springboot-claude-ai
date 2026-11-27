@@ -83,7 +83,7 @@ curl -X POST http://localhost:8080/api/chat -H "Content-Type: application/json" 
 ```
 src/main/java/com/andres/course/claude/springboot/springai/app
 ├── controllers   # ChatController
-├── services      # ChatService + ChatServiceImpl (usa ChatModel de Spring AI)
+├── services      # ChatService + ChatServiceImpl (usa ChatClient de Spring AI)
 ├── dto           # ChatDto (record)
 ├── exceptions    # GlobalExceptionHandler (ProblemDetail)
 ├── models        # reservado

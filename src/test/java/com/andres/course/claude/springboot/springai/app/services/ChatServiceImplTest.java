@@ -1,33 +1,53 @@
 package com.andres.course.claude.springboot.springai.app.services;
 
 import com.andres.course.claude.springboot.springai.app.dto.ChatDto;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.prompt.ChatOptions;
+import org.springframework.ai.chat.prompt.Prompt;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class ChatServiceImplTest {
 
+    // Se mockea el ChatModel y se usa un ChatClient real encima, así se prueba la cadena completa.
     @Mock
     private ChatModel chatModel;
 
-    @InjectMocks
     private ChatServiceImpl chatService;
+
+    @BeforeEach
+    void setUp() {
+        chatService = new ChatServiceImpl(ChatClient.builder(chatModel));
+    }
 
     @Test
     void chatEnviaElMensajeSinEspaciosYDevuelveLaRespuesta() {
-        when(chatModel.call("Hola")).thenReturn("¡Hola! ¿En qué te ayudo?");
+        // En Spring AI 2.0, ChatClient parte de las opciones por defecto del modelo.
+        when(chatModel.getOptions()).thenReturn(ChatOptions.builder().build());
+        when(chatModel.call(any(Prompt.class))).thenReturn(
+                new ChatResponse(List.of(new Generation(new AssistantMessage("¡Hola! ¿En qué te ayudo?")))));
 
         ChatDto result = chatService.chat(new ChatDto("  Hola  ", null));
 
-        verify(chatModel).call("Hola");
+        ArgumentCaptor<Prompt> prompt = ArgumentCaptor.forClass(Prompt.class);
+        verify(chatModel).call(prompt.capture());
+        assertThat(prompt.getValue().getUserMessage().getText()).isEqualTo("Hola");
         assertThat(result.reply()).isEqualTo("¡Hola! ¿En qué te ayudo?");
         assertThat(result.message()).isEqualTo("  Hola  ");
     }
