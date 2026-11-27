@@ -25,7 +25,31 @@ Paquete base: `com.andres.course.claude.springboot.springai.app`
 | `exceptions` | `GlobalExceptionHandler`: `ProblemDetail`; 400 con errores por campo y 503 si Ollama no responde |
 | `models`, `repositories` | Vacíos (solo `package-info.java`), reservados para cuando se agregue JPA |
 
-Sigue la skill `spring-boot-best-practices` (en `.claude/skills/`): capas controllers / services (interface + impl) / repositories / models, DTOs como `record`, inyección por constructor.
+## Available skills
+
+| Skill | Ubicación | Propósito |
+|---|---|---|
+| `spring-boot-best-practices` | `.claude/skills/spring-boot-best-practices/` | Crea proyectos Spring Boot con Spring Initializr (Java 25, Spring Boot 4.1.2+, Maven, jar, `application.properties`) y mantiene la arquitectura controllers / services (interface + impl) / repositories / models, con DTOs `record`, Mapper explícito, excepciones con `ProblemDetail`, JPA + PostgreSQL bajo demanda y vistas Thymeleaf + Tailwind. |
+
+La skill es un **symlink** al original en `../2-spring-di/.claude/skills/spring-boot-best-practices/` (ruta relativa, igual que en `3-spring-api` y `5-mcp`). Editar sus archivos desde aquí modifica el original de `2-spring-di`. En un clon aislado de este repositorio el symlink queda roto: la skill vive en el repositorio del proyecto `2-spring-di`.
+
+## Skill trigger rules
+
+Usa `spring-boot-best-practices` cuando el usuario:
+
+- Pida crear, agregar o modificar un controller, service, DTO, mapper, model, entity o repository de Spring (p. ej. un endpoint nuevo junto a `ChatController`).
+- Pida agregar endpoints REST a la API o cambiar los existentes (`/api/chat`).
+- Pida cambiar el manejo de errores (`GlobalExceptionHandler`, `ProblemDetail`) o las validaciones de un DTO.
+- Pida agregar persistencia: Spring Data JPA, Hibernate, PostgreSQL o base de datos, un `CrudRepository` / `JpaRepository` o una entity `@Entity` (por ejemplo, guardar el historial de conversaciones).
+- Pida crear un proyecto Spring Boot nuevo.
+
+Reglas clave de la skill en este proyecto:
+
+- El proyecto **ya existe**: no vuelvas a ejecutar el script de Initializr; respeta el package base.
+- **No hay** JPA ni base de datos: se agregan solo cuando se pide persistencia; `models` y `repositories` están reservados para eso.
+- La lógica de IA (`ChatModel` / `ChatClient` de Spring AI) va en los services, nunca en el controller.
+- Inyección por constructor con campos `final`; DTOs como `record` con Bean Validation.
+- Para ejecutar la aplicación localmente usa siempre: `./mvnw -DskipTests spring-boot:run`.
 
 ## Comandos
 
