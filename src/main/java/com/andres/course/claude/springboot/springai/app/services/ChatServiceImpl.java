@@ -29,7 +29,7 @@ public class ChatServiceImpl implements ChatService {
     @Override
     public GreetingDto greeting(String name) {
         String reply = chatClient.prompt()
-                .system("Responde siempre en francés y en una sola línea")
+                .system("Responde siempre en aleman y en 5 sola línea, y abajo su traducción con las lineas segun correspondan, al español, sin estructura MD.")
                 // El nombre entra como parámetro de la plantilla {name}, no concatenado a mano.
                 .user(user -> user.text("Dime hola mundo con mi nombre: {name}")
                         .param("name", name.strip()))

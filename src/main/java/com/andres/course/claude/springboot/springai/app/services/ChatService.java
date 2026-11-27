@@ -8,6 +8,6 @@ public interface ChatService {
     /** Envía el mensaje al modelo de chat y devuelve su respuesta. */
     ChatDto chat(ChatDto request);
 
-    /** Pide al modelo un "hola mundo" con el nombre indicado, en francés y en una sola línea. */
+    /** Pide al modelo un "hola mundo" con el nombre indicado, en alemán con su traducción al español. */
     GreetingDto greeting(String name);
 }

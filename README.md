@@ -56,7 +56,7 @@ Response `200`:
 
 ### `GET /api/chat/greeting?name={nombre}`
 
-Pide al modelo un "hola mundo" con el nombre indicado. El system prompt fija la respuesta en francés y en una sola línea.
+Pide al modelo un "hola mundo" con el nombre indicado. El system prompt pide la respuesta en alemán (5 líneas) y debajo su traducción al español, sin Markdown.
 
 Response `200`:
 

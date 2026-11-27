@@ -54,7 +54,7 @@ class ChatServiceImplTest {
     }
 
     @Test
-    void greetingEnviaSystemPromptEnFrancesYElNombreEnElUserPrompt() {
+    void greetingEnviaElSystemPromptYElNombreEnElUserPrompt() {
         when(chatModel.getOptions()).thenReturn(ChatOptions.builder().build());
         when(chatModel.call(any(Prompt.class))).thenReturn(
                 new ChatResponse(List.of(new Generation(new AssistantMessage("Bonjour le monde, Andrés !")))));
@@ -64,7 +64,7 @@ class ChatServiceImplTest {
         ArgumentCaptor<Prompt> prompt = ArgumentCaptor.forClass(Prompt.class);
         verify(chatModel).call(prompt.capture());
         assertThat(prompt.getValue().getSystemMessage().getText())
-                .isEqualTo("Responde siempre en francés y en una sola línea");
+                .isEqualTo("Responde siempre en aleman y en 5 sola línea, y abajo su traducción con las lineas segun correspondan, al español, sin estructura MD.");
         assertThat(prompt.getValue().getUserMessage().getText())
                 .isEqualTo("Dime hola mundo con mi nombre: Andrés");
         assertThat(result.reply()).isEqualTo("Bonjour le monde, Andrés !");
