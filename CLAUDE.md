@@ -19,9 +19,9 @@ Paquete base: `com.andres.course.claude.springboot.springai.app`
 
 | Capa | Contenido |
 |------|-----------|
-| `controllers` | `ChatController`: `POST /api/chat` |
-| `services` | `ChatService` (interface) + `ChatServiceImpl`, que usa un `ChatClient` construido con el `ChatClient.Builder` autoconfigurado |
-| `dto` | `ChatDto` (record): `message` (obligatorio, máx. 2000) y `reply` (solo lectura, lo llena el modelo) |
+| `controllers` | `ChatController`: `POST /api/chat` y `GET /api/chat/greeting?name=` |
+| `services` | `ChatService` (interface) + `ChatServiceImpl`, que usa un `ChatClient` construido con el `ChatClient.Builder` autoconfigurado. `greeting(name)` usa system prompt (francés, una línea) y user prompt con plantilla `{name}` |
+| `dto` | `GreetingDto` (record: `name`, `reply`) · `ChatDto` (record): `message` (obligatorio, máx. 2000) y `reply` (solo lectura, lo llena el modelo) |
 | `exceptions` | `GlobalExceptionHandler`: `ProblemDetail`; 400 con errores por campo y 503 si Ollama no responde |
 | `models`, `repositories` | Vacíos (solo `package-info.java`), reservados para cuando se agregue JPA |
 

@@ -38,7 +38,7 @@ API REST de chat construida con **Spring Boot 4** y **Spring AI**, conectada a u
 
 La API queda en `http://localhost:8080`.
 
-## Endpoint
+## Endpoints
 
 ### `POST /api/chat`
 
@@ -54,7 +54,21 @@ Response `200`:
 { "message": "¿Qué es Spring AI?", "reply": "Spring AI es ..." }
 ```
 
-Errores (formato `ProblemDetail`, RFC 9457):
+### `GET /api/chat/greeting?name={nombre}`
+
+Pide al modelo un "hola mundo" con el nombre indicado. El system prompt fija la respuesta en francés y en una sola línea.
+
+Response `200`:
+
+```json
+{ "name": "Andrés", "reply": "Bonjour le monde, Andrés !" }
+```
+
+`name` es obligatorio (máx. 50 caracteres); si falta o está vacío responde `400`.
+
+### Errores
+
+Formato `ProblemDetail` (RFC 9457):
 
 - `400`: mensaje vacío o de más de 2000 caracteres, con el detalle por campo en `errors`.
 - `503`: no se pudo conectar con Ollama.
@@ -84,7 +98,7 @@ curl -X POST http://localhost:8080/api/chat -H "Content-Type: application/json" 
 src/main/java/com/andres/course/claude/springboot/springai/app
 ├── controllers   # ChatController
 ├── services      # ChatService + ChatServiceImpl (usa ChatClient de Spring AI)
-├── dto           # ChatDto (record)
+├── dto           # ChatDto, GreetingDto (records)
 ├── exceptions    # GlobalExceptionHandler (ProblemDetail)
 ├── models        # reservado
 └── repositories  # reservado

@@ -1,6 +1,7 @@
 package com.andres.course.claude.springboot.springai.app.controllers;
 
 import com.andres.course.claude.springboot.springai.app.dto.ChatDto;
+import com.andres.course.claude.springboot.springai.app.dto.GreetingDto;
 import com.andres.course.claude.springboot.springai.app.services.ChatService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +12,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.client.ResourceAccessException;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -61,5 +64,22 @@ class ChatControllerTest {
                                 """))
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.title").value("Modelo no disponible"));
+    }
+
+    @Test
+    void greetingDevuelveElSaludoDelModelo() throws Exception {
+        when(chatService.greeting("Andrés")).thenReturn(new GreetingDto("Andrés", "Bonjour le monde, Andrés !"));
+
+        mockMvc.perform(get("/api/chat/greeting").param("name", "Andrés"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Andrés"))
+                .andExpect(jsonPath("$.reply").value("Bonjour le monde, Andrés !"));
+    }
+
+    @Test
+    void greetingConNombreVacioResponde400() throws Exception {
+        mockMvc.perform(get("/api/chat/greeting").param("name", " "))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(chatService);
     }
 }

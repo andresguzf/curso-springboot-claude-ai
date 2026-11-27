@@ -1,9 +1,13 @@
 package com.andres.course.claude.springboot.springai.app.services;
 
 import com.andres.course.claude.springboot.springai.app.dto.ChatDto;
+import com.andres.course.claude.springboot.springai.app.dto.GreetingDto;
 
 public interface ChatService {
 
     /** Envía el mensaje al modelo de chat y devuelve su respuesta. */
     ChatDto chat(ChatDto request);
+
+    /** Pide al modelo un "hola mundo" con el nombre indicado, en francés y en una sola línea. */
+    GreetingDto greeting(String name);
 }

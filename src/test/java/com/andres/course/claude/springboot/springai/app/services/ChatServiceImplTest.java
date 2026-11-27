@@ -1,6 +1,7 @@
 package com.andres.course.claude.springboot.springai.app.services;
 
 import com.andres.course.claude.springboot.springai.app.dto.ChatDto;
+import com.andres.course.claude.springboot.springai.app.dto.GreetingDto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -50,5 +51,22 @@ class ChatServiceImplTest {
         assertThat(prompt.getValue().getUserMessage().getText()).isEqualTo("Hola");
         assertThat(result.reply()).isEqualTo("¡Hola! ¿En qué te ayudo?");
         assertThat(result.message()).isEqualTo("  Hola  ");
+    }
+
+    @Test
+    void greetingEnviaSystemPromptEnFrancesYElNombreEnElUserPrompt() {
+        when(chatModel.getOptions()).thenReturn(ChatOptions.builder().build());
+        when(chatModel.call(any(Prompt.class))).thenReturn(
+                new ChatResponse(List.of(new Generation(new AssistantMessage("Bonjour le monde, Andrés !")))));
+
+        GreetingDto result = chatService.greeting(" Andrés ");
+
+        ArgumentCaptor<Prompt> prompt = ArgumentCaptor.forClass(Prompt.class);
+        verify(chatModel).call(prompt.capture());
+        assertThat(prompt.getValue().getSystemMessage().getText())
+                .isEqualTo("Responde siempre en francés y en una sola línea");
+        assertThat(prompt.getValue().getUserMessage().getText())
+                .isEqualTo("Dime hola mundo con mi nombre: Andrés");
+        assertThat(result.reply()).isEqualTo("Bonjour le monde, Andrés !");
     }
 }
