@@ -1,0 +1,101 @@
+# Curso Spring Boot + Claude Code: Spring AI
+
+API REST de chat construida con **Spring Boot 4** y **Spring AI**, conectada a un modelo de lenguaje que corre en local con **Ollama**. Es parte del curso de Spring Boot con Claude Code.
+
+## Tecnologías
+
+- Java 25
+- Spring Boot 4.1.3 (Web MVC, Validation, Actuator, DevTools)
+- Spring AI 2.0.3 con Ollama
+- springdoc-openapi (Swagger UI)
+- Maven
+
+## Requisitos
+
+- JDK 25
+- [Ollama](https://ollama.com) instalado
+
+## Puesta en marcha
+
+1. Levanta Ollama y descarga el modelo:
+
+   ```bash
+   ollama serve
+   ollama pull qwen3:4b
+   ```
+
+2. (Opcional) Copia la plantilla de variables de entorno y ajústala:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Ejecuta la aplicación:
+
+   ```bash
+   ./mvnw spring-boot:run
+   ```
+
+La API queda en `http://localhost:8080`.
+
+## Endpoint
+
+### `POST /api/chat`
+
+Request:
+
+```json
+{ "message": "¿Qué es Spring AI?" }
+```
+
+Response `200`:
+
+```json
+{ "message": "¿Qué es Spring AI?", "reply": "Spring AI es ..." }
+```
+
+Errores (formato `ProblemDetail`, RFC 9457):
+
+- `400`: mensaje vacío o de más de 2000 caracteres, con el detalle por campo en `errors`.
+- `503`: no se pudo conectar con Ollama.
+
+Prueba rápida:
+
+```bash
+curl -X POST http://localhost:8080/api/chat -H "Content-Type: application/json" -d '{"message":"Hola"}'
+```
+
+## Documentación y monitoreo
+
+- Swagger UI: `http://localhost:8080/swagger-ui.html`
+- OpenAPI: `http://localhost:8080/v3/api-docs`
+- Health: `http://localhost:8080/actuator/health`
+
+## Configuración
+
+| Variable | Por defecto | Descripción |
+|----------|-------------|-------------|
+| `OLLAMA_BASE_URL` | `http://localhost:11434` | URL del servidor Ollama |
+| `OLLAMA_CHAT_MODEL` | `qwen3:4b` | Modelo de chat |
+
+## Estructura
+
+```
+src/main/java/com/andres/course/claude/springboot/springai/app
+├── controllers   # ChatController
+├── services      # ChatService + ChatServiceImpl (usa ChatModel de Spring AI)
+├── dto           # ChatDto (record)
+├── exceptions    # GlobalExceptionHandler (ProblemDetail)
+├── models        # reservado
+└── repositories  # reservado
+```
+
+## Tests
+
+```bash
+./mvnw test
+```
+
+## Autor
+
+Andrés Guzmán
