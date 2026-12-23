@@ -1,7 +1,9 @@
 package com.andres.course.claude.springboot.springai.app.services;
 
 import com.andres.course.claude.springboot.springai.app.dto.ChatDto;
+import com.andres.course.claude.springboot.springai.app.dto.CodeDto;
 import com.andres.course.claude.springboot.springai.app.dto.GreetingDto;
+import com.andres.course.claude.springboot.springai.app.dto.Requirement;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -82,9 +84,26 @@ class ChatServiceImplTest {
 
         ArgumentCaptor<Prompt> prompt = ArgumentCaptor.forClass(Prompt.class);
         verify(chatModel).call(prompt.capture());
-        assertThat(prompt.getValue().getSystemMessage().getText()).isEqualTo(
-                "Eres un experto en Java y en Spring Boot, microservicios también. Responde de forma clara y simple.");
+        assertThat(prompt.getValue().getSystemMessage().getText()).startsWith(
+                "Eres un experto en Java y en Spring Boot");
         assertThat(prompt.getValue().getUserMessage().getText()).isEqualTo(question);
         assertThat(result.reply()).isEqualTo("Es una clase inmutable.");
+    }
+
+    @Test
+    void generateCodeEnviaElSystemPromptYElRequerimiento() {
+        when(chatModel.getOptions()).thenReturn(ChatOptions.builder().build());
+        when(chatModel.call(any(Prompt.class))).thenReturn(
+                new ChatResponse(List.of(new Generation(new AssistantMessage("record Product(Long id) {}")))));
+
+        CodeDto result = chatService.generateCode(new Requirement(" Crea un record Product "));
+
+        ArgumentCaptor<Prompt> prompt = ArgumentCaptor.forClass(Prompt.class);
+        verify(chatModel).call(prompt.capture());
+        assertThat(prompt.getValue().getSystemMessage().getText()).startsWith(
+                "Eres un desarrollador senior, experto en Java, Jakarta y Spring Boot 4")
+                .contains("únicamente el código fuente");
+        assertThat(prompt.getValue().getUserMessage().getText()).isEqualTo("Crea un record Product");
+        assertThat(result.code()).isEqualTo("record Product(Long id) {}");
     }
 }

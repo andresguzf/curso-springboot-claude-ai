@@ -1,7 +1,9 @@
 package com.andres.course.claude.springboot.springai.app.services;
 
 import com.andres.course.claude.springboot.springai.app.dto.ChatDto;
+import com.andres.course.claude.springboot.springai.app.dto.CodeDto;
 import com.andres.course.claude.springboot.springai.app.dto.GreetingDto;
+import com.andres.course.claude.springboot.springai.app.dto.Requirement;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
 
@@ -41,10 +43,25 @@ public class ChatServiceImpl implements ChatService {
     @Override
     public ChatDto expert(String question) {
         String reply = chatClient.prompt()
-                .system("Eres un experto en Java y en Spring Boot, microservicios también. Responde de forma clara y simple.")
+                .system("Eres un experto en Java y en Spring Boot, microservicios también. Responde de forma clara y simple. Con formato de texto simple y sin formato Markdown")
                 .user(question.strip())
                 .call()
                 .content();
         return new ChatDto(question, reply);
+    }
+
+    @Override
+    public CodeDto generateCode(Requirement requirement) {
+        String code = chatClient.prompt()
+                .system("""
+                        Eres un desarrollador senior, experto en Java, Jakarta y Spring Boot 4, con buenas prácticas. \
+                        Responde solo preguntas o requerimientos relacionados a Java y a Spring Boot, nada más. \
+                        Ningún otro lenguaje ni contexto, solo programación y código Java. \
+                        Devuelve únicamente el código fuente, listo para compilar, en texto plano: \
+                        sin explicaciones antes ni después, sin formato Markdown y sin bloques con ```.""")
+                .user(requirement.requirement().strip())
+                .call()
+                .content();
+        return new CodeDto(code);
     }
 }

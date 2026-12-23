@@ -1,7 +1,9 @@
 package com.andres.course.claude.springboot.springai.app.controllers;
 
 import com.andres.course.claude.springboot.springai.app.dto.ChatDto;
+import com.andres.course.claude.springboot.springai.app.dto.CodeDto;
 import com.andres.course.claude.springboot.springai.app.dto.GreetingDto;
+import com.andres.course.claude.springboot.springai.app.dto.Requirement;
 import com.andres.course.claude.springboot.springai.app.services.ChatService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -45,5 +47,10 @@ public class ChatController {
                           @Size(max = 2000, message = "La pregunta no puede superar los {max} caracteres")
                           String question) {
         return chatService.expert(question);
+    }
+
+    @PostMapping("/code")
+    public CodeDto generateCode(@Valid @RequestBody Requirement requirement) {
+        return chatService.generateCode(requirement);
     }
 }

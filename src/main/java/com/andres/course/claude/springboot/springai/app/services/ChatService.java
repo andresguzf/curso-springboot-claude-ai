@@ -1,7 +1,9 @@
 package com.andres.course.claude.springboot.springai.app.services;
 
 import com.andres.course.claude.springboot.springai.app.dto.ChatDto;
+import com.andres.course.claude.springboot.springai.app.dto.CodeDto;
 import com.andres.course.claude.springboot.springai.app.dto.GreetingDto;
+import com.andres.course.claude.springboot.springai.app.dto.Requirement;
 
 public interface ChatService {
 
@@ -13,4 +15,7 @@ public interface ChatService {
 
     /** Responde una pregunta técnica actuando como experto en Java, Spring Boot y microservicios. */
     ChatDto expert(String question);
+
+    /** Genera código Java / Spring Boot a partir de un requerimiento. */
+    CodeDto generateCode(Requirement requirement);
 }

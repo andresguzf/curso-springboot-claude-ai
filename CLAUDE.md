@@ -4,7 +4,7 @@ Guía para Claude Code en este proyecto. Responde y comenta el código en españ
 
 ## Qué es
 
-API REST de chat con **Spring AI** sobre un modelo local de **Ollama** (`qwen3:4b` por defecto). Es el proyecto 6 del curso de Spring Boot con Claude Code.
+API REST de chat con **Spring AI** sobre un modelo local de **Ollama** (`qwen3.5:4b` por defecto). Es el proyecto 6 del curso de Spring Boot con Claude Code.
 
 ## Stack
 
@@ -19,9 +19,9 @@ Paquete base: `com.andres.course.claude.springboot.springai.app`
 
 | Capa | Contenido |
 |------|-----------|
-| `controllers` | `ChatController`: `POST /api/chat` y `GET /api/chat/greeting?name=` y `POST /api/chat/expert` (body `text/plain`) |
-| `services` | `ChatService` (interface) + `ChatServiceImpl`, que usa un `ChatClient` construido con el `ChatClient.Builder` autoconfigurado. `greeting(name)` usa system prompt (alemán en 5 líneas + traducción al español, sin MD) y user prompt con plantilla `{name}`. `expert(question)` usa system prompt de experto en Java, Spring Boot y microservicios |
-| `dto` | `GreetingDto` (record: `name`, `reply`) · `ChatDto` (record): `message` (obligatorio, máx. 2000) y `reply` (solo lectura, lo llena el modelo) |
+| `controllers` | `ChatController`: `POST /api/chat` y `GET /api/chat/greeting?name=` y `POST /api/chat/expert` (body `text/plain`) y `POST /api/chat/code` |
+| `services` | `ChatService` (interface) + `ChatServiceImpl`, que usa un `ChatClient` construido con el `ChatClient.Builder` autoconfigurado. `greeting(name)` usa system prompt (alemán en 5 líneas + traducción al español, sin MD) y user prompt con plantilla `{name}`. `expert(question)` usa system prompt de experto en Java, Spring Boot y microservicios. `generateCode(requirement)` genera código solo de Java / Spring Boot |
+| `dto` | `Requirement` (record: `requirement`, obligatorio, máx. 2000) → `CodeDto` (record: `code`) · `GreetingDto` (record: `name`, `reply`) · `ChatDto` (record): `message` (obligatorio, máx. 2000) y `reply` (solo lectura, lo llena el modelo) |
 | `exceptions` | `GlobalExceptionHandler`: `ProblemDetail`; 400 con errores por campo y 503 si Ollama no responde |
 | `models`, `repositories` | Vacíos (solo `package-info.java`), reservados para cuando se agregue JPA |
 
@@ -55,7 +55,7 @@ Reglas clave de la skill en este proyecto:
 
 ```bash
 ollama serve               # en otra terminal
-ollama pull qwen3:4b
+ollama pull qwen3.5:4b
 ./mvnw spring-boot:run     # http://localhost:8080
 ./mvnw test
 ```
@@ -64,8 +64,8 @@ Swagger UI: `http://localhost:8080/swagger-ui.html` · Health: `/actuator/health
 
 ## Configuración
 
-- `OLLAMA_BASE_URL` (por defecto `http://localhost:11434`) y `OLLAMA_CHAT_MODEL` (por defecto `qwen3:4b`). Plantilla en `.env.example`.
-- Thinking: `qwen3:4b` es solo-thinking; no pongas `spring.ai.ollama.chat.think=false` (Ollama mete el razonamiento en la respuesta). Sin la propiedad, Spring AI lo separa y `content` trae solo la respuesta. Para desactivarlo hay que usar un modelo instruct.
+- `OLLAMA_BASE_URL` (por defecto `http://localhost:11434`) y `OLLAMA_CHAT_MODEL` (por defecto `qwen3.5:4b`). Plantilla en `.env.example`.
+- Thinking activado (por defecto del modelo): más lento, pero razona antes de contestar; Spring AI lo separa y `content` trae solo la respuesta. Para respuestas rápidas con `qwen3.5:4b` se puede usar `spring.ai.ollama.chat.think=false`; con `qwen3:4b` no, porque mezcla el razonamiento con la respuesta.
 - Reintentos de Spring AI limitados a 3 con backoff corto, para responder 503 rápido si Ollama no corre.
 
 ## Reglas

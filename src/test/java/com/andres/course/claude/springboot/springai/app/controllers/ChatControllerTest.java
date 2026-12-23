@@ -1,7 +1,9 @@
 package com.andres.course.claude.springboot.springai.app.controllers;
 
 import com.andres.course.claude.springboot.springai.app.dto.ChatDto;
+import com.andres.course.claude.springboot.springai.app.dto.CodeDto;
 import com.andres.course.claude.springboot.springai.app.dto.GreetingDto;
+import com.andres.course.claude.springboot.springai.app.dto.Requirement;
 import com.andres.course.claude.springboot.springai.app.services.ChatService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -102,6 +104,33 @@ class ChatControllerTest {
                         .contentType(MediaType.TEXT_PLAIN)
                         .content("  "))
                 .andExpect(status().isBadRequest());
+        verifyNoInteractions(chatService);
+    }
+
+    @Test
+    void generateCodeDevuelveSoloElCodigo() throws Exception {
+        when(chatService.generateCode(new Requirement("Crea un record Product")))
+                .thenReturn(new CodeDto("record Product(Long id) {}"));
+
+        mockMvc.perform(post("/api/chat/code")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"requirement": "Crea un record Product"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$.code").value("record Product(Long id) {}"));
+    }
+
+    @Test
+    void generateCodeSinRequerimientoResponde400ConElErrorDelCampo() throws Exception {
+        mockMvc.perform(post("/api/chat/code")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"requirement": " "}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.requirement").value("El requerimiento es obligatorio"));
         verifyNoInteractions(chatService);
     }
 }

@@ -21,7 +21,7 @@ API REST de chat construida con **Spring Boot 4** y **Spring AI**, conectada a u
 
    ```bash
    ollama serve
-   ollama pull qwen3:4b
+   ollama pull qwen3.5:4b
    ```
 
 2. (Opcional) Copia la plantilla de variables de entorno y ajústala:
@@ -80,6 +80,22 @@ Response `200`:
 { "message": "¿Qué es un bean de Spring?", "reply": "Un bean es ..." }
 ```
 
+### `POST /api/chat/code`
+
+Genera código Java / Spring Boot a partir de un requerimiento (máx. 2000 caracteres).
+
+Request:
+
+```json
+{ "requirement": "Crea un record Product con id, name y price" }
+```
+
+Response `200`:
+
+```json
+{ "code": "public record Product(...) { }" }
+```
+
 ### Errores
 
 Formato `ProblemDetail` (RFC 9457):
@@ -104,7 +120,7 @@ curl -X POST http://localhost:8080/api/chat -H "Content-Type: application/json" 
 | Variable | Por defecto | Descripción |
 |----------|-------------|-------------|
 | `OLLAMA_BASE_URL` | `http://localhost:11434` | URL del servidor Ollama |
-| `OLLAMA_CHAT_MODEL` | `qwen3:4b` | Modelo de chat |
+| `OLLAMA_CHAT_MODEL` | `qwen3.5:4b` | Modelo de chat |
 
 ## Estructura
 
@@ -112,7 +128,7 @@ curl -X POST http://localhost:8080/api/chat -H "Content-Type: application/json" 
 src/main/java/com/andres/course/claude/springboot/springai/app
 ├── controllers   # ChatController
 ├── services      # ChatService + ChatServiceImpl (usa ChatClient de Spring AI)
-├── dto           # ChatDto, GreetingDto (records)
+├── dto           # ChatDto, GreetingDto, Requirement, CodeDto (records)
 ├── exceptions    # GlobalExceptionHandler (ProblemDetail)
 ├── models        # reservado
 └── repositories  # reservado
