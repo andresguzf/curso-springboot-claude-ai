@@ -29,12 +29,22 @@ public class ChatServiceImpl implements ChatService {
     @Override
     public GreetingDto greeting(String name) {
         String reply = chatClient.prompt()
-                .system("Responde siempre en aleman y en 5 sola línea, y abajo su traducción con las lineas segun correspondan, al español, sin estructura MD.")
+                .system("Responde siempre en aleman y en 5 línea, y abajo su traducción  al españo tambien con sus 5 lineas, sin estructura MD.")
                 // El nombre entra como parámetro de la plantilla {name}, no concatenado a mano.
                 .user(user -> user.text("Dime hola mundo con mi nombre: {name}")
                         .param("name", name.strip()))
                 .call()
                 .content();
         return new GreetingDto(name, reply);
+    }
+
+    @Override
+    public ChatDto expert(String question) {
+        String reply = chatClient.prompt()
+                .system("Eres un experto en Java y en Spring Boot, microservicios también. Responde de forma clara y simple.")
+                .user(question.strip())
+                .call()
+                .content();
+        return new ChatDto(question, reply);
     }
 }

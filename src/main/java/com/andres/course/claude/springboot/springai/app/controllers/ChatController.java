@@ -6,6 +6,7 @@ import com.andres.course.claude.springboot.springai.app.services.ChatService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -35,5 +36,14 @@ public class ChatController {
                                 @Size(max = 50, message = "El nombre no puede superar los {max} caracteres")
                                 String name) {
         return chatService.greeting(name);
+    }
+
+    // POST /api/chat/expert con la pregunta como texto plano en el body (Content-Type: text/plain)
+    @PostMapping(path = "/expert", consumes = MediaType.TEXT_PLAIN_VALUE)
+    public ChatDto expert(@RequestBody
+                          @NotBlank(message = "La pregunta es obligatoria")
+                          @Size(max = 2000, message = "La pregunta no puede superar los {max} caracteres")
+                          String question) {
+        return chatService.expert(question);
     }
 }

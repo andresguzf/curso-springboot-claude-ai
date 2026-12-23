@@ -82,4 +82,26 @@ class ChatControllerTest {
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(chatService);
     }
+
+    @Test
+    void expertRecibeTextoPlanoYDevuelveLaRespuesta() throws Exception {
+        when(chatService.expert("¿Qué es un bean?"))
+                .thenReturn(new ChatDto("¿Qué es un bean?", "Un objeto gestionado por Spring."));
+
+        mockMvc.perform(post("/api/chat/expert")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content("¿Qué es un bean?"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("¿Qué es un bean?"))
+                .andExpect(jsonPath("$.reply").value("Un objeto gestionado por Spring."));
+    }
+
+    @Test
+    void expertConPreguntaVaciaResponde400() throws Exception {
+        mockMvc.perform(post("/api/chat/expert")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content("  "))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(chatService);
+    }
 }

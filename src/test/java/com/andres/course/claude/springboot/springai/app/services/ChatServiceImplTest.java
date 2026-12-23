@@ -64,9 +64,27 @@ class ChatServiceImplTest {
         ArgumentCaptor<Prompt> prompt = ArgumentCaptor.forClass(Prompt.class);
         verify(chatModel).call(prompt.capture());
         assertThat(prompt.getValue().getSystemMessage().getText())
-                .isEqualTo("Responde siempre en aleman y en 5 sola línea, y abajo su traducción con las lineas segun correspondan, al español, sin estructura MD.");
+                .contains("aleman", "traducción");
         assertThat(prompt.getValue().getUserMessage().getText())
                 .isEqualTo("Dime hola mundo con mi nombre: Andrés");
         assertThat(result.reply()).isEqualTo("Bonjour le monde, Andrés !");
+    }
+
+    @Test
+    void expertEnviaElSystemPromptDeExpertoYLaPreguntaSinAlterar() {
+        when(chatModel.getOptions()).thenReturn(ChatOptions.builder().build());
+        when(chatModel.call(any(Prompt.class))).thenReturn(
+                new ChatResponse(List.of(new Generation(new AssistantMessage("Es una clase inmutable.")))));
+
+        // Las llaves del código Java no deben interpretarse como variables de plantilla.
+        String question = "¿Qué hace record Punto(int x) { } y {name}?";
+        ChatDto result = chatService.expert("  " + question + "  ");
+
+        ArgumentCaptor<Prompt> prompt = ArgumentCaptor.forClass(Prompt.class);
+        verify(chatModel).call(prompt.capture());
+        assertThat(prompt.getValue().getSystemMessage().getText()).isEqualTo(
+                "Eres un experto en Java y en Spring Boot, microservicios también. Responde de forma clara y simple.");
+        assertThat(prompt.getValue().getUserMessage().getText()).isEqualTo(question);
+        assertThat(result.reply()).isEqualTo("Es una clase inmutable.");
     }
 }

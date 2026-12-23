@@ -10,4 +10,7 @@ public interface ChatService {
 
     /** Pide al modelo un "hola mundo" con el nombre indicado, en alemán con su traducción al español. */
     GreetingDto greeting(String name);
+
+    /** Responde una pregunta técnica actuando como experto en Java, Spring Boot y microservicios. */
+    ChatDto expert(String question);
 }

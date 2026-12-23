@@ -66,6 +66,20 @@ Response `200`:
 
 `name` es obligatorio (máx. 50 caracteres); si falta o está vacío responde `400`.
 
+### `POST /api/chat/expert`
+
+Experto en Java, Spring Boot y microservicios. La pregunta se envía como texto plano en el body (máx. 2000 caracteres):
+
+```bash
+curl -X POST http://localhost:8080/api/chat/expert -H "Content-Type: text/plain" -d '¿Qué es un bean de Spring?'
+```
+
+Response `200`:
+
+```json
+{ "message": "¿Qué es un bean de Spring?", "reply": "Un bean es ..." }
+```
+
 ### Errores
 
 Formato `ProblemDetail` (RFC 9457):
