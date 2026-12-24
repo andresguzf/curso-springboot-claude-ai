@@ -18,6 +18,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -108,9 +109,9 @@ class ChatControllerTest {
     }
 
     @Test
-    void generateCodeDevuelveSoloElCodigo() throws Exception {
+    void generateCodeDevuelveElCodigoComoApplicationJson() throws Exception {
         when(chatService.generateCode(new Requirement("Crea un record Product")))
-                .thenReturn(new CodeDto("record Product(Long id) {}"));
+                .thenReturn(new CodeDto("record Product(Long id) {} // año"));
 
         mockMvc.perform(post("/api/chat/code")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -118,8 +119,9 @@ class ChatControllerTest {
                                 {"requirement": "Crea un record Product"}
                                 """))
                 .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$.code").value("record Product(Long id) {}"));
+                .andExpect(jsonPath("$.code").value("record Product(Long id) {} // año"));
     }
 
     @Test

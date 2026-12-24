@@ -49,7 +49,7 @@ public class ChatController {
         return chatService.expert(question);
     }
 
-    @PostMapping("/code")
+    @PostMapping(path = "/code", produces = MediaType.APPLICATION_JSON_VALUE)
     public CodeDto generateCode(@Valid @RequestBody Requirement requirement) {
         return chatService.generateCode(requirement);
     }

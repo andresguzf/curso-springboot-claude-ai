@@ -52,16 +52,21 @@ public class ChatServiceImpl implements ChatService {
 
     @Override
     public CodeDto generateCode(Requirement requirement) {
-        String code = chatClient.prompt()
+        return chatClient.prompt()
                 .system("""
-                        Eres un desarrollador senior, experto en Java, Jakarta y Spring Boot 4, con buenas prácticas. \
-                        Responde solo preguntas o requerimientos relacionados a Java y a Spring Boot, nada más. \
-                        Ningún otro lenguaje ni contexto, solo programación y código Java. \
+                        Eres un desarrollador senior, experto en Java para generacion de codigo: Jakarta y Spring Boot 4, con buenas prácticas. \
+                        Responde con codigos completos de preguntas o requerimientos relacionados a Java, JPA, Hibernate y a Spring Boot, nada más. \
+                        Ningún otro lenguaje ni contexto, solo programación y código Java, de lo contrario responde que no soportas ese lenguaje o tecnología, en español. \
                         Devuelve únicamente el código fuente, listo para compilar, en texto plano: \
-                        sin explicaciones antes ni después, sin formato Markdown y sin bloques con ```.""")
+                        sin explicaciones antes ni después, sin formato Markdown y sin bloques con ```.
+                        Devuelve solo JSON con el formato exacto: 
+                        {
+                          "code": "string"
+                        }
+                        """)
                 .user(requirement.requirement().strip())
                 .call()
-                .content();
-        return new CodeDto(code);
+                // Añade al prompt el esquema JSON de CodeDto y convierte la respuesta al record.
+                .entity(CodeDto.class);
     }
 }

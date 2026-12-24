@@ -94,16 +94,19 @@ class ChatServiceImplTest {
     void generateCodeEnviaElSystemPromptYElRequerimiento() {
         when(chatModel.getOptions()).thenReturn(ChatOptions.builder().build());
         when(chatModel.call(any(Prompt.class))).thenReturn(
-                new ChatResponse(List.of(new Generation(new AssistantMessage("record Product(Long id) {}")))));
+                new ChatResponse(List.of(new Generation(new AssistantMessage("{\"code\": \"record Product(Long id) {}\"}")))));
 
         CodeDto result = chatService.generateCode(new Requirement(" Crea un record Product "));
 
         ArgumentCaptor<Prompt> prompt = ArgumentCaptor.forClass(Prompt.class);
         verify(chatModel).call(prompt.capture());
         assertThat(prompt.getValue().getSystemMessage().getText()).startsWith(
-                "Eres un desarrollador senior, experto en Java, Jakarta y Spring Boot 4")
-                .contains("únicamente el código fuente");
-        assertThat(prompt.getValue().getUserMessage().getText()).isEqualTo("Crea un record Product");
+                "Eres un desarrollador senior, experto en Java")
+                .contains("Devuelve solo JSON con el formato exacto", "\"code\": \"string\"");
+        assertThat(prompt.getValue().getUserMessage().getText())
+                // .entity() añade después del requerimiento el esquema JSON de CodeDto.
+                .startsWith("Crea un record Product")
+                .contains("JSON Schema", "\"code\"");
         assertThat(result.code()).isEqualTo("record Product(Long id) {}");
     }
 }
