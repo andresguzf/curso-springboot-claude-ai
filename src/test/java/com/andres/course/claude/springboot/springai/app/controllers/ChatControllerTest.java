@@ -143,7 +143,7 @@ class ChatControllerTest {
     @Test
     void explainCodeRecibeTextoPlanoYDevuelveLaExplicacionEnJson() throws Exception {
         String code = "int x = 1;\nx++;";
-        when(chatService.explainCode(code)).thenReturn(new CodeExplanationDto("Java", "Incrementa un número.",
+        when(chatService.explainCode(code)).thenReturn(new CodeExplanationDto("Java", "Spring Boot", "Incrementa un número.",
                 List.of(new LineExplanationDto(1, "Declara x."), new LineExplanationDto(2, "Suma uno.")),
                 "x termina valiendo 2."));
 
@@ -153,6 +153,7 @@ class ChatControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.language").value("Java"))
+                .andExpect(jsonPath("$.framework").value("Spring Boot"))
                 .andExpect(jsonPath("$.summary").value("Incrementa un número."))
                 .andExpect(jsonPath("$.lineByLine.length()").value(2))
                 .andExpect(jsonPath("$.lineByLine[1].line").value(2))

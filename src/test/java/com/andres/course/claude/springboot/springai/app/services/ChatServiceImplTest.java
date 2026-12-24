@@ -119,6 +119,7 @@ class ChatServiceImplTest {
                 new ChatResponse(List.of(new Generation(new AssistantMessage("""
                         {
                           "language": "Java",
+                          "framework": null,
                           "summary": "Define un punto.",
                           "lineByLine": [
                             { "line": 1, "explanation": "Declara el record." },
@@ -136,9 +137,9 @@ class ChatServiceImplTest {
         verify(chatModel).call(prompt.capture());
         assertThat(prompt.getValue().getSystemMessage().getText())
                 .startsWith("Eres un profesor experto en programación")
-                .contains("\"language\"", "\"summary\"", "\"lineByLine\"", "\"finalExplanation\"");
+                .contains("\"language\"", "\"framework\"", "\"summary\"", "\"lineByLine\"", "\"finalExplanation\"");
         assertThat(prompt.getValue().getUserMessage().getText()).startsWith(code);
-        assertThat(result).isEqualTo(new CodeExplanationDto("Java", "Define un punto.",
+        assertThat(result).isEqualTo(new CodeExplanationDto("Java", null, "Define un punto.",
                 List.of(new LineExplanationDto(1, "Declara el record."),
                         new LineExplanationDto(2, "Cierra el record.")),
                 "Es una clase inmutable."));

@@ -77,9 +77,11 @@ public class ChatServiceImpl implements ChatService {
                 .system("""
                         Eres un profesor experto en programación. \
                         Explica en español el código que recibes, de forma simple, paso a paso y línea por línea.
+                        Respecto al campo `framework`, coloca, si es que aplica, si es que corresponde, un código de un framework. Si no, coloca `null`. 
                         Devuelve únicamente JSON válido, sin Markdown, con esta estructura:
                         {
                           "language": "string",
+                          "framework": "string | null",
                           "summary": "string",
                           "lineByLine": [
                             { "line": 1, "explanation": "string" }

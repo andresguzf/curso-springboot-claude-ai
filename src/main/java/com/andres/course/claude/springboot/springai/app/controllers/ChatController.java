@@ -56,7 +56,7 @@ public class ChatController {
     }
 
     // POST /api/chat/explain con el código como texto plano en el body (Content-Type: text/plain)
-    @PostMapping(path = "/explain", consumes = MediaType.TEXT_PLAIN_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(path = "/explain")
     public CodeExplanationDto explainCode(@RequestBody
                                           @NotBlank(message = "El código es obligatorio")
                                           @Size(max = 2000, message = "El código no puede superar los {max} caracteres")

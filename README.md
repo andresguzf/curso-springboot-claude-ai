@@ -109,6 +109,7 @@ Response `200`:
 ```json
 {
   "language": "Java",
+  "framework": null,
   "summary": "...",
   "lineByLine": [
     { "line": 1, "explanation": "..." }
