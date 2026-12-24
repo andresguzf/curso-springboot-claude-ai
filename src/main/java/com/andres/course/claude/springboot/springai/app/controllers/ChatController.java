@@ -2,6 +2,7 @@ package com.andres.course.claude.springboot.springai.app.controllers;
 
 import com.andres.course.claude.springboot.springai.app.dto.ChatDto;
 import com.andres.course.claude.springboot.springai.app.dto.CodeDto;
+import com.andres.course.claude.springboot.springai.app.dto.CodeExplanationDto;
 import com.andres.course.claude.springboot.springai.app.dto.GreetingDto;
 import com.andres.course.claude.springboot.springai.app.dto.Requirement;
 import com.andres.course.claude.springboot.springai.app.services.ChatService;
@@ -52,5 +53,14 @@ public class ChatController {
     @PostMapping(path = "/code", produces = MediaType.APPLICATION_JSON_VALUE)
     public CodeDto generateCode(@Valid @RequestBody Requirement requirement) {
         return chatService.generateCode(requirement);
+    }
+
+    // POST /api/chat/explain con el código como texto plano en el body (Content-Type: text/plain)
+    @PostMapping(path = "/explain", consumes = MediaType.TEXT_PLAIN_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public CodeExplanationDto explainCode(@RequestBody
+                                          @NotBlank(message = "El código es obligatorio")
+                                          @Size(max = 2000, message = "El código no puede superar los {max} caracteres")
+                                          String code) {
+        return chatService.explainCode(code);
     }
 }

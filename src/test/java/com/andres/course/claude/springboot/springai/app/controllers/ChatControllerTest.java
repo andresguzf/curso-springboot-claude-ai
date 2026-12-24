@@ -2,7 +2,9 @@ package com.andres.course.claude.springboot.springai.app.controllers;
 
 import com.andres.course.claude.springboot.springai.app.dto.ChatDto;
 import com.andres.course.claude.springboot.springai.app.dto.CodeDto;
+import com.andres.course.claude.springboot.springai.app.dto.CodeExplanationDto;
 import com.andres.course.claude.springboot.springai.app.dto.GreetingDto;
+import com.andres.course.claude.springboot.springai.app.dto.LineExplanationDto;
 import com.andres.course.claude.springboot.springai.app.dto.Requirement;
 import com.andres.course.claude.springboot.springai.app.services.ChatService;
 import org.junit.jupiter.api.Test;
@@ -12,6 +14,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.client.ResourceAccessException;
+
+import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -133,6 +137,35 @@ class ChatControllerTest {
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.requirement").value("El requerimiento es obligatorio"));
+        verifyNoInteractions(chatService);
+    }
+
+    @Test
+    void explainCodeRecibeTextoPlanoYDevuelveLaExplicacionEnJson() throws Exception {
+        String code = "int x = 1;\nx++;";
+        when(chatService.explainCode(code)).thenReturn(new CodeExplanationDto("Java", "Incrementa un número.",
+                List.of(new LineExplanationDto(1, "Declara x."), new LineExplanationDto(2, "Suma uno.")),
+                "x termina valiendo 2."));
+
+        mockMvc.perform(post("/api/chat/explain")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content(code))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.language").value("Java"))
+                .andExpect(jsonPath("$.summary").value("Incrementa un número."))
+                .andExpect(jsonPath("$.lineByLine.length()").value(2))
+                .andExpect(jsonPath("$.lineByLine[1].line").value(2))
+                .andExpect(jsonPath("$.lineByLine[1].explanation").value("Suma uno."))
+                .andExpect(jsonPath("$.finalExplanation").value("x termina valiendo 2."));
+    }
+
+    @Test
+    void explainCodeConCodigoVacioResponde400() throws Exception {
+        mockMvc.perform(post("/api/chat/explain")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content("  "))
+                .andExpect(status().isBadRequest());
         verifyNoInteractions(chatService);
     }
 }

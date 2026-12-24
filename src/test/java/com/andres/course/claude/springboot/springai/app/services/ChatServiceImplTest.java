@@ -2,7 +2,9 @@ package com.andres.course.claude.springboot.springai.app.services;
 
 import com.andres.course.claude.springboot.springai.app.dto.ChatDto;
 import com.andres.course.claude.springboot.springai.app.dto.CodeDto;
+import com.andres.course.claude.springboot.springai.app.dto.CodeExplanationDto;
 import com.andres.course.claude.springboot.springai.app.dto.GreetingDto;
+import com.andres.course.claude.springboot.springai.app.dto.LineExplanationDto;
 import com.andres.course.claude.springboot.springai.app.dto.Requirement;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -108,5 +110,37 @@ class ChatServiceImplTest {
                 .startsWith("Crea un record Product")
                 .contains("JSON Schema", "\"code\"");
         assertThat(result.code()).isEqualTo("record Product(Long id) {}");
+    }
+
+    @Test
+    void explainCodeEnviaElCodigoSinAlterarYConvierteLaExplicacion() {
+        when(chatModel.getOptions()).thenReturn(ChatOptions.builder().build());
+        when(chatModel.call(any(Prompt.class))).thenReturn(
+                new ChatResponse(List.of(new Generation(new AssistantMessage("""
+                        {
+                          "language": "Java",
+                          "summary": "Define un punto.",
+                          "lineByLine": [
+                            { "line": 1, "explanation": "Declara el record." },
+                            { "line": 2, "explanation": "Cierra el record." }
+                          ],
+                          "finalExplanation": "Es una clase inmutable."
+                        }
+                        """)))));
+
+        // Las llaves del código no deben interpretarse como variables de plantilla.
+        String code = "  record Punto(int x) { // {name}\n  }";
+        CodeExplanationDto result = chatService.explainCode(code);
+
+        ArgumentCaptor<Prompt> prompt = ArgumentCaptor.forClass(Prompt.class);
+        verify(chatModel).call(prompt.capture());
+        assertThat(prompt.getValue().getSystemMessage().getText())
+                .startsWith("Eres un profesor experto en programación")
+                .contains("\"language\"", "\"summary\"", "\"lineByLine\"", "\"finalExplanation\"");
+        assertThat(prompt.getValue().getUserMessage().getText()).startsWith(code);
+        assertThat(result).isEqualTo(new CodeExplanationDto("Java", "Define un punto.",
+                List.of(new LineExplanationDto(1, "Declara el record."),
+                        new LineExplanationDto(2, "Cierra el record.")),
+                "Es una clase inmutable."));
     }
 }

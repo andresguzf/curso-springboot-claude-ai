@@ -96,6 +96,27 @@ Response `200`:
 { "code": "public record Product(...) { }" }
 ```
 
+### `POST /api/chat/explain`
+
+Explica un código en español, línea por línea. El código va como texto plano en el body (máx. 2000 caracteres).
+
+```bash
+curl -X POST http://localhost:8080/api/chat/explain -H "Content-Type: text/plain" --data-binary $'int x = 1;\nx++;'
+```
+
+Response `200`:
+
+```json
+{
+  "language": "Java",
+  "summary": "...",
+  "lineByLine": [
+    { "line": 1, "explanation": "..." }
+  ],
+  "finalExplanation": "..."
+}
+```
+
 ### Errores
 
 Formato `ProblemDetail` (RFC 9457):
@@ -128,7 +149,7 @@ curl -X POST http://localhost:8080/api/chat -H "Content-Type: application/json" 
 src/main/java/com/andres/course/claude/springboot/springai/app
 ├── controllers   # ChatController
 ├── services      # ChatService + ChatServiceImpl (usa ChatClient de Spring AI)
-├── dto           # ChatDto, GreetingDto, Requirement, CodeDto (records)
+├── dto           # ChatDto, GreetingDto, Requirement, CodeDto, CodeExplanationDto, LineExplanationDto (records)
 ├── exceptions    # GlobalExceptionHandler (ProblemDetail)
 ├── models        # reservado
 └── repositories  # reservado

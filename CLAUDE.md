@@ -19,9 +19,9 @@ Paquete base: `com.andres.course.claude.springboot.springai.app`
 
 | Capa | Contenido |
 |------|-----------|
-| `controllers` | `ChatController`: `POST /api/chat` y `GET /api/chat/greeting?name=` y `POST /api/chat/expert` (body `text/plain`) y `POST /api/chat/code` |
-| `services` | `ChatService` (interface) + `ChatServiceImpl`, que usa un `ChatClient` construido con el `ChatClient.Builder` autoconfigurado. `greeting(name)` usa system prompt (alemán en 5 líneas + traducción al español, sin MD) y user prompt con plantilla `{name}`. `expert(question)` usa system prompt de experto en Java, Spring Boot y microservicios. `generateCode(requirement)` genera código solo de Java / Spring Boot |
-| `dto` | `Requirement` (record: `requirement`, obligatorio, máx. 2000) → `CodeDto` (record: `code`) · `GreetingDto` (record: `name`, `reply`) · `ChatDto` (record): `message` (obligatorio, máx. 2000) y `reply` (solo lectura, lo llena el modelo) |
+| `controllers` | `ChatController`: `POST /api/chat` y `GET /api/chat/greeting?name=` y `POST /api/chat/expert` (body `text/plain`) y `POST /api/chat/code` y `POST /api/chat/explain` (body `text/plain`) |
+| `services` | `ChatService` (interface) + `ChatServiceImpl`, que usa un `ChatClient` construido con el `ChatClient.Builder` autoconfigurado. `greeting(name)` usa system prompt (alemán en 5 líneas + traducción al español, sin MD) y user prompt con plantilla `{name}`. `expert(question)` usa system prompt de experto en Java, Spring Boot y microservicios. `generateCode(requirement)` genera código solo de Java / Spring Boot. `explainCode(code)` explica un código en español, línea por línea |
+| `dto` | `Requirement` (record: `requirement`, obligatorio, máx. 2000) → `CodeDto` (record: `code`) · `CodeExplanationDto` (record: `language`, `summary`, `lineByLine`: lista de `LineExplanationDto(line, explanation)`, `finalExplanation`) · `GreetingDto` (record: `name`, `reply`) · `ChatDto` (record): `message` (obligatorio, máx. 2000) y `reply` (solo lectura, lo llena el modelo) |
 | `exceptions` | `GlobalExceptionHandler`: `ProblemDetail`; 400 con errores por campo y 503 si Ollama no responde |
 | `models`, `repositories` | Vacíos (solo `package-info.java`), reservados para cuando se agregue JPA |
 

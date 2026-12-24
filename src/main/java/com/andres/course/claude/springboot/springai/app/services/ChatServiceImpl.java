@@ -2,6 +2,7 @@ package com.andres.course.claude.springboot.springai.app.services;
 
 import com.andres.course.claude.springboot.springai.app.dto.ChatDto;
 import com.andres.course.claude.springboot.springai.app.dto.CodeDto;
+import com.andres.course.claude.springboot.springai.app.dto.CodeExplanationDto;
 import com.andres.course.claude.springboot.springai.app.dto.GreetingDto;
 import com.andres.course.claude.springboot.springai.app.dto.Requirement;
 import org.springframework.ai.chat.client.ChatClient;
@@ -68,5 +69,27 @@ public class ChatServiceImpl implements ChatService {
                 .call()
                 // Añade al prompt el esquema JSON de CodeDto y convierte la respuesta al record.
                 .entity(CodeDto.class);
+    }
+
+    @Override
+    public CodeExplanationDto explainCode(String code) {
+        return chatClient.prompt()
+                .system("""
+                        Eres un profesor experto en programación. \
+                        Explica en español el código que recibes, de forma simple, paso a paso y línea por línea.
+                        Devuelve únicamente JSON válido, sin Markdown, con esta estructura:
+                        {
+                          "language": "string",
+                          "summary": "string",
+                          "lineByLine": [
+                            { "line": 1, "explanation": "string" }
+                          ],
+                          "finalExplanation": "string"
+                        }
+                        """)
+                // Sin strip(): se conservan la sangría y la numeración original de las líneas.
+                .user(code)
+                .call()
+                .entity(CodeExplanationDto.class);
     }
 }
